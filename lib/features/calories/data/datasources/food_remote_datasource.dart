@@ -3,15 +3,19 @@ import 'dart:io';
 
 import 'package:fpdart/fpdart.dart';
 
+import '../../../../core/config/groq_config.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/network/api_service.dart';
 import '../../domain/entities/food.dart';
 
 class FoodRemoteDataSource {
   final ApiService _api;
-  FoodRemoteDataSource(this._api);
+  final String _apiKey;
 
-  static const String _apiKey = String.fromEnvironment('GROQ_API_KEY');
+  /// [apiKey] overrides the value compiled in with
+  /// `--dart-define=GROQ_API_KEY=...`, which is what tests use.
+  FoodRemoteDataSource(this._api, {String? apiKey})
+    : _apiKey = apiKey ?? GroqConfig.apiKey;
 
   /// The model sometimes returns numbers as strings like "120 kcal".
   static double _toDouble(dynamic value) {
@@ -26,20 +30,24 @@ class FoodRemoteDataSource {
         return left(CacheFailure('File not found', cause: imageFile.path));
       }
       if (_apiKey.isEmpty) {
-        return left(const NetworkFailure('Missing GROQ_API_KEY (run with --dart-define=GROQ_API_KEY=...)'));
+        return left(
+          const NetworkFailure(
+            'Missing GROQ_API_KEY (run with --dart-define=GROQ_API_KEY=...)',
+          ),
+        );
       }
 
       final imageBytes = await imageFile.readAsBytes();
       final base64Image = base64Encode(imageBytes);
 
       final response = await _api.postJson(
-        Uri.parse('https://api.groq.com/openai/v1/chat/completions'),
+        Uri.parse(GroqConfig.chatCompletionsUrl),
         headers: {
           'Authorization': 'Bearer $_apiKey',
           'Content-Type': 'application/json',
         },
         body: {
-          'model': 'meta-llama/llama-4-scout-17b-16e-instruct',
+          'model': GroqConfig.model,
           'messages': [
             {
               'role': 'user',
@@ -48,18 +56,11 @@ class FoodRemoteDataSource {
                   'type': 'image_url',
                   'image_url': {'url': 'data:image/jpeg;base64,$base64Image'},
                 },
-                {
-                  'type': 'text',
-                  'text':
-                      'Analyze this image and identify the food. '
-                      'Estimate its calories, protein, carbs, and fat. '
-                      'Return JSON only, no markdown, no explanation, in this exact format: '
-                      '{"name": "food name", "calories": 100, "protein": 10, "carbs": 20, "fat": 5}',
-                },
+                {'type': 'text', 'text': GroqConfig.foodExtractionPrompt},
               ],
             },
           ],
-          'max_tokens': 200,
+          'max_tokens': GroqConfig.maxTokens,
         },
       );
 
@@ -72,7 +73,9 @@ class FoodRemoteDataSource {
 
           final match = RegExp(r'\{.*\}', dotAll: true).firstMatch(output);
           if (match == null) {
-            return left(NetworkFailure('No JSON found in response', cause: output));
+            return left(
+              NetworkFailure('No JSON found in response', cause: output),
+            );
           }
 
           final foodData = jsonDecode(match.group(0)!);
@@ -103,4 +106,3 @@ class FoodRemoteDataSource {
     }
   }
 }
-

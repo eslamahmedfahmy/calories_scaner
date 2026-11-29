@@ -4,7 +4,7 @@ import 'package:cal_scanner/core/extensions/context_extension.dart';
 import 'package:cal_scanner/features/calories/presentation/screens/meal_detail_screen.dart';
 import 'package:cal_scanner/gen/assets.gen.dart';
 import 'package:cal_scanner/theme/app_typography.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../domain/entities/food.dart';

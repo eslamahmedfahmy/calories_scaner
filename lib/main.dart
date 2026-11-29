@@ -1,6 +1,4 @@
-import 'package:device_preview/device_preview.dart';
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -26,12 +24,7 @@ void main() async {
     DeviceOrientation.portraitDown,
   ]);
 
-  runApp(
-    DevicePreview(
-      enabled: false,
-      builder: (context) => MyApp(router: sl<GoRouter>()),
-    ),
-  );
+  runApp(MyApp(router: sl<GoRouter>()));
 }
 
 class MyApp extends StatelessWidget {

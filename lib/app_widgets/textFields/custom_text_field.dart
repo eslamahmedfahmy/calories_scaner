@@ -1,6 +1,6 @@
 import 'package:cal_scanner/theme/app_colors.dart';
 import 'package:cal_scanner/theme/app_typography.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class CustomTextField extends StatefulWidget {
@@ -18,15 +18,15 @@ class CustomTextField extends StatefulWidget {
   final bool? autofocus;
   final FocusNode? focusNode;
   final String? validatorTxt;
-  Function(String)? onChanged;
+  final Function(String)? onChanged;
   final ValueChanged<String>? onSubmitted;
   final Widget? prefixIcon;
-  TextInputType? keyboardType;
+  final TextInputType? keyboardType;
 
   /// NEW
   final bool isPassword;
 
-  CustomTextField({
+  const CustomTextField({
     super.key,
     required this.controller,
     required this.hintText,
