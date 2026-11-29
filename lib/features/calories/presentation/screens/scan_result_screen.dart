@@ -7,8 +7,8 @@ import 'package:cal_scanner/core/extensions/widget_extension.dart';
 import 'package:cal_scanner/features/calories/presentation/widgets/macros_card.dart';
 
 import 'package:cal_scanner/theme/app_typography.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart' hide VerticalDivider;
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart' hide VerticalDivider;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../domain/entities/food.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// App-specific colors that aren't part of the standard [ColorScheme].
 /// Access via `context.appColors` (defined in `context_extension.dart`).
