@@ -15,7 +15,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:printing/printing.dart';
+import '../../../../core/utils/pdf_report.dart';
 import '../widgets/daily_tracker.dart';
+import '../widgets/weekly_chart.dart';
 import '../widgets/meal_list.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -35,6 +38,23 @@ class _HomeScreenState extends State<HomeScreen> {
           style: AppTypography.displaySmall.copyWith(fontSize: 19.sp),
         ),
         automaticallyImplyLeading: false,
+        actions: [
+          IconButton(
+            tooltip: 'Export PDF',
+            icon: const Icon(CupertinoIcons.share),
+            onPressed: () async {
+              final state = context.read<FoodLogCubit>().state;
+              final bytes = await PdfReport.buildDaily(
+                day: state.selectedDate,
+                meals: state.meals,
+              );
+              await Printing.sharePdf(
+                bytes: bytes,
+                filename: PdfReport.fileName(state.selectedDate),
+              );
+            },
+          ),
+        ],
       ),
       body: SafeArea(
         bottom: false,
@@ -84,6 +104,17 @@ class _HomeScreenState extends State<HomeScreen> {
                       ).paddingSymmetric(horizontal: 20.w),
                       const SizedBox(height: 16),
                       MealList(meals: state.meals),
+                      SizedBox(height: 24.h),
+                      Text(
+                        'Last 7 days (kcal)',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ).paddingSymmetric(horizontal: 20.w),
+                      const SizedBox(height: 12),
+                      WeeklyChart(
+                        values: state.weeklyData,
+                        endDate: DateTime.now(),
+                      ).paddingSymmetric(horizontal: 20.w),
+                      SizedBox(height: 90.h),
                     ],
                   );
                 },
