@@ -2,7 +2,8 @@ import 'package:cal_scanner/core/extensions/capital_first_extension.dart';
 import 'package:cal_scanner/core/extensions/context_extension.dart';
 import 'package:cal_scanner/core/extensions/num_extension.dart';
 import 'package:cal_scanner/theme/app_typography.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../domain/entities/food.dart';
 
@@ -24,6 +25,23 @@ class MealListItem extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
+          if (meal.imageUrl != null && meal.imageUrl!.isNotEmpty) ...[
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: CachedNetworkImage(
+                imageUrl: meal.imageUrl!,
+                width: 48,
+                height: 48,
+                fit: BoxFit.cover,
+                errorWidget: (_, _, _) => const SizedBox(
+                  width: 48,
+                  height: 48,
+                  child: Icon(CupertinoIcons.photo),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+          ],
           // Text section
           Expanded(
             child: Column(

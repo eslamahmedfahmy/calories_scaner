@@ -43,6 +43,13 @@ Cal AI removes manual food logging. You photograph a meal, an AI vision model es
   </tr>
 </table>
 
+**Home screen with the new weekly chart and PDF export button** (web build of the app, sample data, shown with and without logged meals):
+
+<p align="center">
+  <img src="assets/screenshots/web_home.png" width="220"/>
+  <img src="assets/screenshots/web_empty.png" width="220"/>
+</p>
+
 ## Features
 
 - **AI meal recognition:** photo in, nutrition estimate out
@@ -88,6 +95,8 @@ cd calories_scaner
 flutter pub get
 flutter run --dart-define=GROQ_API_KEY=your_key_here
 ```
+
+To try the app in different device frames (debug builds only), add `--dart-define=DEVICE_PREVIEW=true`.
 
 The API key is passed at build time and is never stored in the repo.
 
