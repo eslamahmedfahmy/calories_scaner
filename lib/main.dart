@@ -1,3 +1,5 @@
+import 'package:device_preview/device_preview.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -10,6 +12,8 @@ import 'features/calories/presentation/cubit/food_log_cubit.dart';
 import 'features/onboarding/presentation/cubit/onboarding_cubit.dart';
 import 'theme/app_typography.dart';
 import 'theme/theme.dart';
+
+const bool enableDevicePreview = bool.fromEnvironment('DEVICE_PREVIEW');
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,7 +28,14 @@ void main() async {
     DeviceOrientation.portraitDown,
   ]);
 
-  runApp(MyApp(router: sl<GoRouter>()));
+  runApp(
+    DevicePreview(
+      // Debug builds only, and only when asked for:
+      // flutter run --dart-define=DEVICE_PREVIEW=true
+      enabled: !kReleaseMode && enableDevicePreview,
+      builder: (_) => MyApp(router: sl<GoRouter>()),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -47,6 +58,8 @@ class MyApp extends StatelessWidget {
 
           child: MaterialApp.router(
             routerConfig: router,
+            locale: DevicePreview.locale(context),
+            builder: DevicePreview.appBuilder,
             theme: buildLightTheme().copyWith(
               textTheme: AppTypography.textTheme,
             ),

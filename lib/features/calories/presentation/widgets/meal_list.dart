@@ -2,7 +2,7 @@ import 'package:cal_scanner/core/extensions/num_extension.dart';
 import 'package:cal_scanner/core/extensions/widget_extension.dart';
 import 'package:cal_scanner/core/extensions/context_extension.dart';
 import 'package:cal_scanner/features/calories/presentation/screens/meal_detail_screen.dart';
-import 'package:cal_scanner/gen/assets.gen.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:cal_scanner/theme/app_typography.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -29,10 +29,13 @@ class MealList extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.center,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Image.asset(
-                  Assets.images.tray.path,
+                SvgPicture.asset(
+                  'assets/images/tray.svg',
                   height: 40.h,
-                  color: context.colors.onSurfaceVariant,
+                  colorFilter: ColorFilter.mode(
+                    context.colors.onSurfaceVariant,
+                    BlendMode.srcIn,
+                  ),
                 ),
                 15.kH,
                 Padding(

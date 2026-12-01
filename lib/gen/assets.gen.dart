@@ -14,17 +14,17 @@ import 'package:flutter/widgets.dart';
 class $AssetsImagesGen {
   const $AssetsImagesGen();
 
-  /// File path: assets/images/logo.png
-  AssetGenImage get logo => const AssetGenImage('assets/images/logo.png');
-
   /// File path: assets/images/splash.png
   AssetGenImage get splash => const AssetGenImage('assets/images/splash.png');
 
   /// File path: assets/images/tray.png
-  AssetGenImage get tray => const AssetGenImage('assets/images/tray.png');
+  AssetGenImage get trayPng => const AssetGenImage('assets/images/tray.png');
+
+  /// File path: assets/images/tray.svg
+  String get traySvg => 'assets/images/tray.svg';
 
   /// List of all assets
-  List<AssetGenImage> get values => [logo, splash, tray];
+  List<dynamic> get values => [splash, trayPng, traySvg];
 }
 
 class $AssetsOnboardingGen {
@@ -75,14 +75,9 @@ class $AssetsOnboardingGen {
   ];
 }
 
-class Assets {
-  const Assets._();
-
+abstract final class Assets {
   static const $AssetsImagesGen images = $AssetsImagesGen();
   static const $AssetsOnboardingGen onboarding = $AssetsOnboardingGen();
-
-  /// List of all assets
-  static List<String> get values => <String>[];
 }
 
 class AssetGenImage {
