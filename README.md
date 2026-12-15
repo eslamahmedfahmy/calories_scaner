@@ -137,7 +137,7 @@ flutter analyze
 flutter test
 ```
 
-64 tests cover the domain, the repositories, the Groq response parsing (including a model that answers with plain numbers or per-100 g values), the Open Food Facts client, the cubits and the widgets. CI runs analyze and tests on every push, then builds a release APK as an artifact.
+66 tests cover the domain, the repositories, the Groq response parsing (including a model that answers with plain numbers or per-100 g values), the Open Food Facts client, the cubits and the widgets. CI runs analyze and tests on every push, then builds a release APK as an artifact.
 
 ## Attribution
 
