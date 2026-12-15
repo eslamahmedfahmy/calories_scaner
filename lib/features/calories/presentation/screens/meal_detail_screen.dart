@@ -3,6 +3,7 @@ import 'package:cal_scanner/core/extensions/capital_first_extension.dart';
 import 'package:cal_scanner/core/extensions/context_extension.dart';
 import 'package:cal_scanner/core/extensions/widget_extension.dart';
 import 'package:cal_scanner/features/calories/presentation/cubit/food_log_cubit.dart';
+import 'package:cal_scanner/features/calories/presentation/widgets/food_edit_form.dart';
 import 'package:cal_scanner/features/calories/presentation/widgets/macros_card.dart';
 import 'package:cal_scanner/theme/app_typography.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -11,10 +12,17 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../domain/entities/food.dart';
 import 'package:timeago/timeago.dart' as timeago;
 
-class MealDetailScreen extends StatelessWidget {
+class MealDetailScreen extends StatefulWidget {
   final Food meal;
 
   const MealDetailScreen({super.key, required this.meal});
+
+  @override
+  State<MealDetailScreen> createState() => _MealDetailScreenState();
+}
+
+class _MealDetailScreenState extends State<MealDetailScreen> {
+  late Food _meal = widget.meal;
 
   void _deleteMeal(BuildContext context) {
     showDialog(
@@ -29,7 +37,7 @@ class MealDetailScreen extends StatelessWidget {
           ),
           TextButton(
             onPressed: () {
-              context.read<FoodLogCubit>().deleteMeal(meal);
+              context.read<FoodLogCubit>().deleteMeal(_meal);
               Navigator.pop(context); // Close the dialog
               Navigator.pop(context);
             },
@@ -40,8 +48,38 @@ class MealDetailScreen extends StatelessWidget {
     );
   }
 
+  /// The estimate is a guess, so it stays correctable after it is logged.
+  Future<void> _editMeal(BuildContext context) async {
+    final cubit = context.read<FoodLogCubit>();
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetContext) => Padding(
+        padding: EdgeInsets.only(
+          left: 20,
+          right: 20,
+          bottom: MediaQuery.viewInsetsOf(sheetContext).bottom + 20,
+        ),
+        child: SingleChildScrollView(
+          child: FoodEditForm(
+            initial: _meal,
+            submitLabel: 'Save changes',
+            onSubmit: (food) {
+              cubit.updateMeal(food);
+              setState(() => _meal = food);
+              Navigator.pop(sheetContext);
+            },
+            onCancel: () => Navigator.pop(sheetContext),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final meal = _meal;
     return Scaffold(
       backgroundColor: context.colors.surface,
       appBar: AppBar(
@@ -50,6 +88,11 @@ class MealDetailScreen extends StatelessWidget {
         iconTheme: IconThemeData(color: context.colors.onSurface),
         leading: AppBackButton(),
         actions: [
+          IconButton(
+            tooltip: 'Edit meal',
+            icon: Icon(CupertinoIcons.pencil),
+            onPressed: () => _editMeal(context),
+          ),
           IconButton(
             icon: Icon(CupertinoIcons.delete, color: Colors.red),
             onPressed: () => _deleteMeal(context),
@@ -145,9 +188,20 @@ class MealDetailScreen extends StatelessWidget {
 
             // Additional details
             _DetailRow(
+              icon: Icons.scale_outlined,
+              label: 'Portion',
+              value: '${meal.quantity.toStringAsFixed(0)} g',
+            ),
+            _DetailRow(
               icon: Icons.access_time,
               label: 'Logged',
               value: timeago.format(meal.timestamp),
+            ),
+            const SizedBox(height: 12),
+            TextButton.icon(
+              onPressed: () => _editMeal(context),
+              icon: const Icon(Icons.edit_outlined, size: 18),
+              label: const Text('Edit portion or values'),
             ),
           ],
         ),

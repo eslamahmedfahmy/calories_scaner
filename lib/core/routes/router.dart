@@ -1,6 +1,8 @@
+import 'package:cal_scanner/features/barcode/presentation/screens/barcode_scan_screen.dart';
 import 'package:cal_scanner/features/calories/presentation/screens/home_screen.dart';
 import 'package:cal_scanner/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:cal_scanner/features/onboarding/presentation/screens/splash.dart';
+import 'package:cal_scanner/features/settings/presentation/screens/settings_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -29,6 +31,16 @@ class AppRouter {
         path: AppRoutes.main,
         name: AppRoutes.main,
         builder: (context, state) => const HomeScreen(), // ← no child needed
+      ),
+      GoRoute(
+        path: AppRoutes.settings,
+        name: AppRoutes.settings,
+        builder: (context, state) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.barcode,
+        name: AppRoutes.barcode,
+        builder: (context, state) => const BarcodeScanScreen(),
       ),
     ],
     redirect: (context, state) {

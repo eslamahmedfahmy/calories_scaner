@@ -14,8 +14,12 @@ class FoodLogState {
   final String? successMessage;
   // Image Picking
   final File? selectedImage;
-  final bool isScanning; // NEW
+  final bool isScanning;
   final Food? scannedMeal;
+
+  /// The last scan had no key to run with, so the UI offers to add one
+  /// instead of showing an error.
+  final bool needsApiKey;
   final DateTime selectedDate;
 
   FoodLogState({
@@ -31,6 +35,7 @@ class FoodLogState {
     this.selectedImage,
     this.scannedMeal,
     this.isScanning = false,
+    this.needsApiKey = false,
     DateTime? selectedDate,
   }) : selectedDate = selectedDate ?? DateTime.now();
 
@@ -47,6 +52,7 @@ class FoodLogState {
     File? selectedImage,
     bool? isScanning,
     Food? scannedMeal,
+    bool? needsApiKey,
     bool clearScannedMeal = false,
     bool clearError = false,
     DateTime? selectedDate,
@@ -64,6 +70,7 @@ class FoodLogState {
       selectedImage: selectedImage ?? this.selectedImage,
       isScanning: isScanning ?? this.isScanning,
       scannedMeal: clearScannedMeal ? null : scannedMeal ?? this.scannedMeal,
+      needsApiKey: needsApiKey ?? this.needsApiKey,
       selectedDate: selectedDate ?? this.selectedDate,
     );
   }

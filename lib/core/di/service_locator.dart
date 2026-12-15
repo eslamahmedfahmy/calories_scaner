@@ -5,6 +5,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../network/api_service.dart';
 import '../routes/router.dart';
+import '../security/api_key_store.dart';
+import '../security/secret_storage.dart';
+import '../../features/barcode/data/openfoodfacts_client.dart';
 import '../../features/calories/data/datasources/food_local_datasource.dart';
 import '../../features/calories/data/datasources/food_remote_datasource.dart';
 import '../../features/calories/data/repositories/food_repository_impl.dart';
@@ -41,9 +44,15 @@ Future<void> configureDependencies({
   );
   sl.registerLazySingleton<GoRouter>(() => sl<AppRouter>().router);
 
+  // Secrets: the user's own Groq key, in the platform's secure storage.
+  sl.registerLazySingleton<SecretStorage>(() => const SecureSecretStorage());
+  sl.registerLazySingleton<ApiKeyStore>(() => ApiKeyStore(sl()));
+
   // Calories
   sl.registerLazySingleton<FoodLocalDataSource>(() => FoodLocalDataSource(sl()));
-  sl.registerLazySingleton<FoodRemoteDataSource>(() => FoodRemoteDataSource(sl()));
+  sl.registerLazySingleton<FoodRemoteDataSource>(
+    () => FoodRemoteDataSource(sl(), storedKey: sl<ApiKeyStore>().read),
+  );
   sl.registerLazySingleton<FoodRepository>(() => FoodRepositoryImpl(sl(), sl()));
 
   sl.registerLazySingleton<GetDailyFoodLog>(() => GetDailyFoodLog(sl()));
@@ -56,6 +65,9 @@ Future<void> configureDependencies({
   sl.registerFactory<FoodLogCubit>(
     () => FoodLogCubit(sl(), sl(), sl(), sl(), sl(), sl())..loadDailyLog(),
   );
+
+  // Barcode: Open Food Facts, free and keyless.
+  sl.registerLazySingleton<OpenFoodFactsClient>(() => OpenFoodFactsClient(sl()));
 
   // Onboarding
   sl.registerLazySingleton<OnboardingLocalDataSource>(
