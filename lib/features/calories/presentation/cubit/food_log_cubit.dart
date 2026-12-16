@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:cal_scanner/features/calories/presentation/cubit/food_log_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/error/failure.dart';
 import '../../domain/entities/food.dart';
 import '../../domain/usecases/add_food.dart';
 import '../../domain/usecases/delete_food.dart';
@@ -88,6 +89,33 @@ class FoodLogCubit extends Cubit<FoodLogState> {
     );
   }
 
+  /// Adds a meal the user has confirmed, either from a scan or from a barcode.
+  ///
+  /// A scan never saves itself: the estimate is a guess, so the user edits it
+  /// first and this is what commits it.
+  Future<void> logConfirmedMeal(Food meal) async {
+    final saved = await _addFood(meal);
+    if (isClosed) return;
+    if (saved.isLeft()) {
+      emit(state.copyWith(error: saved.fold((l) => l.message, (_) => null)));
+      return;
+    }
+    emit(
+      state.copyWith(
+        successMessage: '${meal.name} added to your log',
+        needsApiKey: false,
+        clearScannedMeal: true,
+        clearError: true,
+      ),
+    );
+    await loadDailyLog();
+  }
+
+  /// Drops the estimate without saving it.
+  void discardScan() {
+    emit(state.copyWith(clearScannedMeal: true, clearError: true));
+  }
+
   Map<String, double> _calculateTotals(List<Food> meals) {
     return meals.fold(
       {'calories': 0.0, 'protein': 0.0, 'carbs': 0.0, 'fat': 0.0},
@@ -102,35 +130,37 @@ class FoodLogCubit extends Cubit<FoodLogState> {
   }
 
   Future<void> addMealFromImage(File image) async {
-    emit(state.copyWith(isScanning: true, selectedImage: image));
+    emit(
+      state.copyWith(
+        isScanning: true,
+        selectedImage: image,
+        clearScannedMeal: true,
+        clearError: true,
+        needsApiKey: false,
+      ),
+    );
     final result = await _detectFoodFromImage(image);
+    if (isClosed) return;
     result.fold(
       (failure) {
         emit(
           state.copyWith(
             error: failure.message,
+            needsApiKey: failure is MissingApiKeyFailure,
             successMessage: null,
             isScanning: false,
           ),
         );
       },
-      (meal) async {
-        if (isClosed) return;
+      (meal) {
         emit(
           state.copyWith(
             scannedMeal: meal,
             isScanning: false,
             error: null,
-            successMessage: 'Food "${meal.name}" detected successfully',
+            needsApiKey: false,
           ),
         );
-        final saved = await _addFood(meal);
-        if (isClosed) return;
-        if (saved.isLeft()) {
-          emit(state.copyWith(error: saved.fold((l) => l.message, (_) => null)));
-          return;
-        }
-        await loadDailyLog(preserveScannedMeal: meal);
       },
     );
   }
@@ -150,6 +180,7 @@ class FoodLogCubit extends Cubit<FoodLogState> {
         selectedImage: state.selectedImage,
         isScanning: state.isScanning,
         scannedMeal: state.scannedMeal,
+        needsApiKey: state.needsApiKey,
         selectedDate: state.selectedDate,
       ),
     );

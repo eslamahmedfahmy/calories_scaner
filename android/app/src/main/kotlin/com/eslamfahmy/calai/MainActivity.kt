@@ -1,4 +1,4 @@
-package com.example.cal_scanner
+package com.eslamfahmy.calai
 
 import io.flutter.embedding.android.FlutterActivity
 

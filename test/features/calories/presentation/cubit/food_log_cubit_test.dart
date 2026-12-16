@@ -180,7 +180,7 @@ void main() {
     expect(cubit.state.totalCalories, 999);
   });
 
-  test('addMealFromImage shows the scanned meal and saves it', () async {
+  test('addMealFromImage shows the scanned meal and saves nothing yet', () async {
     repo.detected = meal('scan', calories: 320);
 
     await cubit.addMealFromImage(File('meal.jpg'));
@@ -188,9 +188,46 @@ void main() {
 
     expect(cubit.state.isScanning, isFalse);
     expect(cubit.state.scannedMeal?.id, 'scan');
-    expect(cubit.state.successMessage, contains('meal scan'));
+    expect(cubit.state.meals, isEmpty);
+    expect(cubit.state.totalCalories, 0);
+  });
+
+  test('logConfirmedMeal saves the estimate the user confirmed', () async {
+    repo.detected = meal('scan', calories: 320);
+
+    await cubit.addMealFromImage(File('meal.jpg'));
+    await pumpEventQueue();
+
+    await cubit.logConfirmedMeal(cubit.state.scannedMeal!);
+    await pumpEventQueue();
+
     expect(cubit.state.meals.map((m) => m.id), contains('scan'));
     expect(cubit.state.totalCalories, 320);
+    expect(cubit.state.scannedMeal, isNull);
+    expect(cubit.state.successMessage, contains('added'));
+  });
+
+  test('discardScan drops the estimate without saving it', () async {
+    repo.detected = meal('scan', calories: 320);
+
+    await cubit.addMealFromImage(File('meal.jpg'));
+    await pumpEventQueue();
+    cubit.discardScan();
+
+    expect(cubit.state.scannedMeal, isNull);
+    expect(cubit.state.meals, isEmpty);
+  });
+
+  test('a scan with no key asks for one instead of showing an error', () async {
+    repo.detectFailure = const MissingApiKeyFailure(
+      'Missing GROQ_API_KEY: add your own key in Settings',
+    );
+
+    await cubit.addMealFromImage(File('meal.jpg'));
+    await pumpEventQueue();
+
+    expect(cubit.state.isScanning, isFalse);
+    expect(cubit.state.needsApiKey, isTrue);
   });
 
   test('a failing scan clears the spinner and shows the error', () async {
