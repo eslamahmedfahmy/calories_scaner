@@ -25,14 +25,6 @@ android {
         versionName = flutter.versionName
     }
 
-    lint {
-        // Release-only lint (lintVital) crashes while analysing image_picker's own
-        // Java sources, which fails the release APK build for a plugin bug rather
-        // than anything in this app. The analyze-and-test job still lints and tests
-        // the app's own Dart code.
-        checkReleaseBuilds = false
-    }
-
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.
