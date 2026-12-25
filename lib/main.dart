@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'core/di/service_locator.dart';
 import 'features/calories/presentation/cubit/food_log_cubit.dart';
 import 'features/onboarding/presentation/cubit/onboarding_cubit.dart';
+import 'features/onboarding/presentation/cubit/user_targets_cubit.dart';
 import 'theme/app_typography.dart';
 import 'theme/theme.dart';
 
@@ -19,9 +20,8 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   final prefs = await SharedPreferences.getInstance();
-  final showOnboarding = !(prefs.getBool('onboarding_complete') ?? false);
 
-  await configureDependencies(prefs: prefs, showOnboarding: showOnboarding);
+  await configureDependencies(prefs: prefs);
 
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
@@ -54,6 +54,7 @@ class MyApp extends StatelessWidget {
           providers: [
             BlocProvider(create: (_) => sl<FoodLogCubit>()),
             BlocProvider(create: (_) => sl<OnboardingCubit>()),
+            BlocProvider(create: (_) => sl<UserTargetsCubit>()),
           ],
 
           child: MaterialApp.router(

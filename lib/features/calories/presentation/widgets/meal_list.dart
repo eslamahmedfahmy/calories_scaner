@@ -1,8 +1,9 @@
 import 'package:cal_scanner/core/extensions/num_extension.dart';
 import 'package:cal_scanner/core/extensions/widget_extension.dart';
 import 'package:cal_scanner/core/extensions/context_extension.dart';
-import 'package:cal_scanner/features/calories/presentation/screens/meal_detail_screen.dart';
+import 'package:cal_scanner/core/routes/app_routes.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:go_router/go_router.dart';
 import 'package:cal_scanner/theme/app_typography.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -24,7 +25,7 @@ class MealList extends StatelessWidget {
 
     return meals.isEmpty
         ? Padding(
-            padding: EdgeInsetsGeometry.only(top: 20.h),
+            padding: EdgeInsets.only(top: 20.h),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               mainAxisAlignment: MainAxisAlignment.center,
@@ -48,28 +49,20 @@ class MealList extends StatelessWidget {
                     ),
                   ),
                 ),
-                Row(),
               ],
             ),
           )
         : ListView.separated(
             padding: pagePadding,
             shrinkWrap: true,
-            physics: NeverScrollableScrollPhysics(),
+            physics: const NeverScrollableScrollPhysics(),
             itemCount: sortedMeals.length,
-            separatorBuilder: (context, index) => SizedBox(height: 12),
+            separatorBuilder: (context, index) => const SizedBox(height: 12),
             itemBuilder: (context, index) {
               final meal = sortedMeals[index];
               return GestureDetector(
                 onLongPress: () => _showDeleteDialog(context, meal),
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => MealDetailScreen(meal: meal),
-                    ),
-                  );
-                },
+                onTap: () => context.push(AppRoutes.meal, extra: meal),
                 child: MealListItem(
                   meal: meal,
                   timeAgo: timeago
@@ -82,26 +75,31 @@ class MealList extends StatelessWidget {
           );
   }
 
-  void _showDeleteDialog(BuildContext context, Food meal) {
-    showDialog(
+  Future<void> _showDeleteDialog(BuildContext context, Food meal) async {
+    final cubit = context.read<FoodLogCubit>();
+    final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text('Delete Meal'),
-        content: Text('Are you sure you want to delete this meal?'),
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete Meal'),
+        content: const Text('Are you sure you want to delete this meal?'),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text('Cancel'),
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
           ),
           TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-              context.read<FoodLogCubit>().deleteMeal(meal);
-            },
-            child: Text('Delete', style: TextStyle(color: Colors.red)),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Delete', style: TextStyle(color: Colors.red)),
           ),
         ],
       ),
     );
+    if (confirmed != true) return;
+
+    final deleted = await cubit.deleteMeal(meal);
+    if (!context.mounted) return;
+    if (!deleted) {
+      context.showErrorSnackBar('Could not delete this meal.');
+    }
   }
 }

@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/color_schemes.dart';
-import '../../theme/theme.dart';
 
 extension ContextExtension on BuildContext {
   // ── Theme shortcuts ──────────────────────────────────────────────────────
@@ -12,13 +11,12 @@ extension ContextExtension on BuildContext {
   bool get isDarkMode => theme.brightness == Brightness.dark;
 
   /// Semantic/custom colors (success, warning, info).
+  ///
+  /// The app ships one palette, so this falls back to it. There is no dark
+  /// palette yet: adding one means adding `AppPalettes.dark` and returning it
+  /// here when [isDarkMode] is true.
   AppColorsExtension get appColors =>
-      theme.extension<AppColorsExtension>() ??
-      (isDarkMode ? AppPalettes.light : AppPalettes.light);
-
-  /// Design tokens (spacing, border radii, elevation defaults).
-  AppDesignTokens get designTokens =>
-      theme.extension<AppDesignTokens>() ?? AppDesignTokens.fallback;
+      theme.extension<AppColorsExtension>() ?? AppPalettes.light;
 
   // ── MediaQuery shortcuts ─────────────────────────────────────────────────
   Size get mediaQuerySize => MediaQuery.sizeOf(this);
