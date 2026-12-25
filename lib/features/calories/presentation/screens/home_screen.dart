@@ -3,23 +3,24 @@ import 'dart:io';
 import 'package:cal_scanner/core/extensions/context_extension.dart';
 import 'package:cal_scanner/core/extensions/widget_extension.dart';
 import 'package:cal_scanner/core/routes/app_routes.dart';
+import 'package:cal_scanner/core/utils/pdf_report.dart';
 import 'package:cal_scanner/features/calories/presentation/cubit/food_log_cubit.dart';
 import 'package:cal_scanner/features/calories/presentation/cubit/food_log_state.dart';
-import 'package:cal_scanner/features/calories/presentation/screens/scan_result_screen.dart';
+import 'package:cal_scanner/features/calories/presentation/widgets/daily_tracker.dart';
+import 'package:cal_scanner/features/calories/presentation/widgets/meal_list.dart';
+import 'package:cal_scanner/features/calories/presentation/widgets/weekly_chart.dart';
 import 'package:cal_scanner/features/calories/presentation/widgets/weekly_date_picker.dart';
+import 'package:cal_scanner/features/onboarding/domain/entities/user_data.dart';
+import 'package:cal_scanner/features/onboarding/presentation/cubit/user_targets_cubit.dart';
 import 'package:cal_scanner/theme/app_colors.dart';
 import 'package:cal_scanner/theme/app_typography.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:printing/printing.dart';
-import '../../../../core/utils/pdf_report.dart';
-import '../widgets/daily_tracker.dart';
-import '../widgets/weekly_chart.dart';
-import '../widgets/meal_list.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -29,6 +30,13 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Reload on every mount: the targets change right after onboarding.
+    context.read<UserTargetsCubit>().load();
+  }
+
   Future<void> _openPicker(ImageSource source) async {
     final picker = ImagePicker();
     final picked = await picker.pickImage(
@@ -39,16 +47,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
     if (picked == null) return;
     if (!mounted) return;
-    final file = File(picked.path);
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => BlocProvider.value(
-          value: context.read<FoodLogCubit>(),
-          child: ScanResultScreen(imageFile: file),
-        ),
-      ),
-    );
+    context.push(AppRoutes.scan, extra: File(picked.path));
   }
 
   Future<void> _showAddOptions() async {
@@ -156,12 +155,21 @@ class _HomeScreenState extends State<HomeScreen> {
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        SizedBox(height: 24),
-                        DailyTracker(
-                          calories: state.totalCalories,
-                          protein: state.totalProtein,
-                          carbs: state.totalCarbs,
-                          fat: state.totalFat,
+                        const SizedBox(height: 24),
+                        BlocBuilder<UserTargetsCubit, UserData?>(
+                          builder: (context, targets) {
+                            return DailyTracker(
+                              calories: state.totalCalories,
+                              protein: state.totalProtein,
+                              carbs: state.totalCarbs,
+                              fat: state.totalFat,
+                              targetCalories: targets?.estimatedCalories
+                                  .toDouble(),
+                              proteinGoal: targets?.proteinGoal.toDouble(),
+                              fatGoal: targets?.fatGoal.toDouble(),
+                              carbsGoal: targets?.carbsGoal.toDouble(),
+                            );
+                          },
                         ),
                         SizedBox(height: 30.h),
                         Row(

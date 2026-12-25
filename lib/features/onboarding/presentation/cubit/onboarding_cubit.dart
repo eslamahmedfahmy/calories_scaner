@@ -16,7 +16,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   ) : super(const OnboardingState());
 
   void updateWeight(double value) => emit(state.copyWith(weight: value));
-  void updateHeight(double value) => emit(state.copyWith(height: value));
+  void updateHeightCm(double value) => emit(state.copyWith(heightCm: value));
   void updateAge(int value) => emit(state.copyWith(age: value));
   void updateActivityLevel(String value) =>
       emit(state.copyWith(activityLevel: value));
@@ -24,39 +24,29 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   void updateGoal(String value) => emit(state.copyWith(userGoal: value));
 
   Future<void> saveAndCalculate() async {
-    double heightToCm(double feetInches) {
-      final parts = feetInches.toString().split('.');
-      final feet = int.parse(parts[0]);
-      final inches = parts.length > 1 ? int.parse(parts[1]) : 0;
-      final totalInches = (feet * 12) + inches;
-      return totalInches * 2.54;
-    }
-
-    final heightInCm = heightToCm(state.height!);
     final calc = await _calculateGoals(
       weight: state.weight!,
-      heightCm: heightInCm,
+      heightCm: state.heightCm!,
       age: state.age!,
       activityLevel: state.activityLevel,
       gender: state.gender,
       goal: state.userGoal,
     );
 
-    await calc.match(
-      (l) async => emit(state.copyWith(error: l.message)),
-      (userData) async {
-        emit(
-          state.copyWith(
-            estimatedCalories: userData.estimatedCalories,
-            proteinGoal: userData.proteinGoal.toDouble(),
-            fatGoal: userData.fatGoal.toDouble(),
-            carbsGoal: userData.carbsGoal.toDouble(),
-            error: null,
-          ),
-        );
-        await _saveUserData(userData);
-        await _markOnboardingComplete();
-      },
-    );
+    await calc.match((l) async => emit(state.copyWith(error: l.message)), (
+      userData,
+    ) async {
+      emit(
+        state.copyWith(
+          estimatedCalories: userData.estimatedCalories,
+          proteinGoal: userData.proteinGoal.toDouble(),
+          fatGoal: userData.fatGoal.toDouble(),
+          carbsGoal: userData.carbsGoal.toDouble(),
+          error: null,
+        ),
+      );
+      await _saveUserData(userData);
+      await _markOnboardingComplete();
+    });
   }
 }

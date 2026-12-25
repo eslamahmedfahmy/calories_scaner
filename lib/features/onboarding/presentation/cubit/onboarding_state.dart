@@ -1,6 +1,6 @@
 class OnboardingState {
   final double? weight;
-  final double? height;
+  final double? heightCm;
   final int? age;
   final String activityLevel;
   final String gender;
@@ -14,7 +14,7 @@ class OnboardingState {
 
   const OnboardingState({
     this.weight,
-    this.height,
+    this.heightCm,
     this.age,
     this.activityLevel = 'Moderate',
     this.gender = 'Male',
@@ -28,7 +28,7 @@ class OnboardingState {
 
   OnboardingState copyWith({
     double? weight,
-    double? height,
+    double? heightCm,
     int? age,
     String? activityLevel,
     String? gender,
@@ -41,7 +41,7 @@ class OnboardingState {
   }) {
     return OnboardingState(
       weight: weight ?? this.weight,
-      height: height ?? this.height,
+      heightCm: heightCm ?? this.heightCm,
       age: age ?? this.age,
       activityLevel: activityLevel ?? this.activityLevel,
       gender: gender ?? this.gender,
