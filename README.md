@@ -145,6 +145,6 @@ Product data comes from [Open Food Facts](https://world.openfoodfacts.org/), ava
 
 ## Author
 
-**Eslam Fahmy** · [LinkedIn](https://www.linkedin.com/in/eslam-ahmed-fahmy-340220202) · eslam50080@yahoo.com
+**Eslam Fahmy** · [LinkedIn](https://www.linkedin.com/in/eslamfahmy1) · eslam50080@yahoo.com
 
 MIT License.
