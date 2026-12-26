@@ -115,7 +115,7 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
         const SizedBox(height: 20),
         Center(
           child: TextButton.icon(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => context.pop(),
             icon: const Icon(Icons.camera_alt_outlined, size: 18),
             label: const Text('Back to my log'),
           ),
@@ -141,7 +141,7 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
           ),
           const SizedBox(height: 16),
           OutlinedButton.icon(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => context.pop(),
             icon: const Icon(Icons.camera_alt_outlined),
             label: const Text('Try another photo'),
           ),
@@ -181,11 +181,11 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
           submitLabel: 'Add to log',
           onSubmit: (food) {
             context.read<FoodLogCubit>().logConfirmedMeal(food);
-            Navigator.pop(context);
+            context.pop();
           },
           onCancel: () {
             context.read<FoodLogCubit>().discardScan();
-            Navigator.pop(context);
+            context.pop();
           },
           cancelLabel: 'Discard this scan',
         ),

@@ -81,24 +81,16 @@ class FoodLogCubit extends Cubit<FoodLogState> {
     );
   }
 
-  Future<void> addMeal(Food meal) async {
-    final result = await _addFood(meal);
-    result.match(
-      (l) => emit(state.copyWith(error: l.message)),
-      (_) => loadDailyLog(),
-    );
-  }
-
   /// Adds a meal the user has confirmed, either from a scan or from a barcode.
   ///
   /// A scan never saves itself: the estimate is a guess, so the user edits it
   /// first and this is what commits it.
-  Future<void> logConfirmedMeal(Food meal) async {
+  Future<bool> logConfirmedMeal(Food meal) async {
     final saved = await _addFood(meal);
-    if (isClosed) return;
+    if (isClosed) return false;
     if (saved.isLeft()) {
       emit(state.copyWith(error: saved.fold((l) => l.message, (_) => null)));
-      return;
+      return false;
     }
     emit(
       state.copyWith(
@@ -109,6 +101,7 @@ class FoodLogCubit extends Cubit<FoodLogState> {
       ),
     );
     await loadDailyLog();
+    return true;
   }
 
   /// Drops the estimate without saving it.
@@ -186,28 +179,28 @@ class FoodLogCubit extends Cubit<FoodLogState> {
     );
   }
 
-  Future<void> deleteMeal(Food meal) async {
+  /// Returns whether the delete reached storage, so the caller can keep the
+  /// screen open when it did not.
+  Future<bool> deleteMeal(Food meal) async {
     final result = await _deleteFood(meal);
-    result.match(
-      (l) => emit(state.copyWith(error: l.message)),
-      (_) => loadDailyLog(),
-    );
-  }
-
-  Future<void> updateMeal(Food meal) async {
-    final result = await _updateFood(meal);
-    result.match(
-      (l) => emit(state.copyWith(error: l.message)),
-      (_) => loadDailyLog(),
-    );
-  }
-
-  // re-build the UI at midnight for changes if user has't restart the app or crashed
-
-  Future<void> refreshForNewDay() async {
-    final today = DateTime.now();
-    final normalized = DateTime(today.year, today.month, today.day);
-    emit(state.copyWith(selectedDate: normalized));
+    if (isClosed) return false;
+    if (result.isLeft()) {
+      emit(state.copyWith(error: result.fold((l) => l.message, (_) => null)));
+      return false;
+    }
     await loadDailyLog();
+    return true;
+  }
+
+  /// Returns whether the edit reached storage, for the same reason.
+  Future<bool> updateMeal(Food meal) async {
+    final result = await _updateFood(meal);
+    if (isClosed) return false;
+    if (result.isLeft()) {
+      emit(state.copyWith(error: result.fold((l) => l.message, (_) => null)));
+      return false;
+    }
+    await loadDailyLog();
+    return true;
   }
 }

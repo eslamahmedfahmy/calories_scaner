@@ -13,7 +13,8 @@ import '../domain/entities/product_nutrition.dart';
 /// User-Agent so they can identify the app, and they rate-limit product reads
 /// to 15 a minute per IP, which one lookup per scan stays well under.
 class OpenFoodFactsClient {
-  static const String userAgent = 'CalAI/1.0.0 (eslam50080@yahoo.com)';
+  static const String userAgent =
+      'CalAI/1.0.0 (+https://github.com/eslamahmedfahmy/calories_scaner)';
   static const String _baseUrl =
       'https://world.openfoodfacts.org/api/v3/product';
 

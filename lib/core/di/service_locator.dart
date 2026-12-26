@@ -26,22 +26,18 @@ import '../../features/onboarding/domain/usecases/calculate_goals.dart';
 import '../../features/onboarding/domain/usecases/mark_onboarding_complete.dart';
 import '../../features/onboarding/domain/usecases/save_user_data.dart';
 import '../../features/onboarding/presentation/cubit/onboarding_cubit.dart';
+import '../../features/onboarding/presentation/cubit/user_targets_cubit.dart';
 
 final sl = GetIt.instance;
 
-Future<void> configureDependencies({
-  required SharedPreferences prefs,
-  required bool showOnboarding,
-}) async {
+Future<void> configureDependencies({required SharedPreferences prefs}) async {
   // External
   sl.registerLazySingleton<SharedPreferences>(() => prefs);
   sl.registerLazySingleton<http.Client>(() => http.Client());
 
   // Core
   sl.registerLazySingleton<ApiService>(() => ApiService(sl()));
-  sl.registerLazySingleton<AppRouter>(
-    () => AppRouter(showOnboarding: showOnboarding, prefs: sl()),
-  );
+  sl.registerLazySingleton<AppRouter>(() => AppRouter(prefs: sl()));
   sl.registerLazySingleton<GoRouter>(() => sl<AppRouter>().router);
 
   // Secrets: the user's own Groq key, in the platform's secure storage.
@@ -49,25 +45,33 @@ Future<void> configureDependencies({
   sl.registerLazySingleton<ApiKeyStore>(() => ApiKeyStore(sl()));
 
   // Calories
-  sl.registerLazySingleton<FoodLocalDataSource>(() => FoodLocalDataSource(sl()));
+  sl.registerLazySingleton<FoodLocalDataSource>(
+    () => FoodLocalDataSource(sl()),
+  );
   sl.registerLazySingleton<FoodRemoteDataSource>(
     () => FoodRemoteDataSource(sl(), storedKey: sl<ApiKeyStore>().read),
   );
-  sl.registerLazySingleton<FoodRepository>(() => FoodRepositoryImpl(sl(), sl()));
+  sl.registerLazySingleton<FoodRepository>(
+    () => FoodRepositoryImpl(sl(), sl()),
+  );
 
   sl.registerLazySingleton<GetDailyFoodLog>(() => GetDailyFoodLog(sl()));
   sl.registerLazySingleton<GetWeeklyCalories>(() => GetWeeklyCalories(sl()));
   sl.registerLazySingleton<AddFood>(() => AddFood(sl()));
   sl.registerLazySingleton<DeleteFood>(() => DeleteFood(sl()));
   sl.registerLazySingleton<UpdateFood>(() => UpdateFood(sl()));
-  sl.registerLazySingleton<DetectFoodFromImage>(() => DetectFoodFromImage(sl()));
+  sl.registerLazySingleton<DetectFoodFromImage>(
+    () => DetectFoodFromImage(sl()),
+  );
 
   sl.registerFactory<FoodLogCubit>(
     () => FoodLogCubit(sl(), sl(), sl(), sl(), sl(), sl())..loadDailyLog(),
   );
 
   // Barcode: Open Food Facts, free and keyless.
-  sl.registerLazySingleton<OpenFoodFactsClient>(() => OpenFoodFactsClient(sl()));
+  sl.registerLazySingleton<OpenFoodFactsClient>(
+    () => OpenFoodFactsClient(sl()),
+  );
 
   // Onboarding
   sl.registerLazySingleton<OnboardingLocalDataSource>(
@@ -83,4 +87,5 @@ Future<void> configureDependencies({
   );
 
   sl.registerFactory<OnboardingCubit>(() => OnboardingCubit(sl(), sl(), sl()));
+  sl.registerFactory<UserTargetsCubit>(() => UserTargetsCubit(sl()));
 }

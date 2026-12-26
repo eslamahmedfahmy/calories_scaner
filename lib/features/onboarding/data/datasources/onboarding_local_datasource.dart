@@ -2,11 +2,12 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../core/config/storage_keys.dart';
 import '../models/user_data_model.dart';
 
 class OnboardingLocalDataSource {
-  static const String _userDataKey = 'userData';
-  static const String _onboardingCompleteKey = 'onboarding_complete';
+  static const String _userDataKey = StorageKeys.userData;
+  static const String _onboardingCompleteKey = StorageKeys.onboardingComplete;
 
   final SharedPreferences _prefs;
   OnboardingLocalDataSource(this._prefs);
@@ -31,4 +32,3 @@ class OnboardingLocalDataSource {
     await _prefs.setBool(_onboardingCompleteKey, value);
   }
 }
-

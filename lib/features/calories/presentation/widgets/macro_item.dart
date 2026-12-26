@@ -1,15 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 
+/// One macro figure with its label, used on the meal detail and onboarding
+/// summary cards.
 class MacroItem extends StatelessWidget {
   final String value;
   final String label;
   final Color color;
+  final double valueSize;
+  final double labelSize;
 
   const MacroItem({
     super.key,
     required this.value,
     required this.label,
     required this.color,
+    this.valueSize = 28,
+    this.labelSize = 14,
   });
 
   @override
@@ -21,24 +27,18 @@ class MacroItem extends StatelessWidget {
           Text(
             value,
             style: TextStyle(
-              fontSize: 28,
+              fontSize: valueSize,
               fontWeight: FontWeight.w600,
               color: color,
             ),
           ),
           const SizedBox(height: 4),
-          Text(label, style: TextStyle(fontSize: 14, color: Colors.grey[500])),
+          Text(
+            label,
+            style: TextStyle(fontSize: labelSize, color: Colors.grey[500]),
+          ),
         ],
       ),
     );
-  }
-}
-
-class VerticalDivider extends StatelessWidget {
-  const VerticalDivider({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(height: 48, width: 0.5, color: Colors.grey[300]);
   }
 }

@@ -4,10 +4,11 @@ import 'package:cal_scanner/core/extensions/context_extension.dart';
 import 'package:cal_scanner/core/extensions/widget_extension.dart';
 import 'package:cal_scanner/features/calories/presentation/cubit/food_log_cubit.dart';
 import 'package:cal_scanner/features/calories/presentation/widgets/food_edit_form.dart';
-import 'package:cal_scanner/features/calories/presentation/widgets/macros_card.dart';
+import 'package:cal_scanner/features/calories/presentation/widgets/macro_item.dart';
 import 'package:cal_scanner/theme/app_typography.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:material_ui/material_ui.dart' hide VerticalDivider;
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../domain/entities/food.dart';
 import 'package:timeago/timeago.dart' as timeago;
@@ -24,28 +25,35 @@ class MealDetailScreen extends StatefulWidget {
 class _MealDetailScreenState extends State<MealDetailScreen> {
   late Food _meal = widget.meal;
 
-  void _deleteMeal(BuildContext context) {
-    showDialog(
+  Future<void> _deleteMeal(BuildContext context) async {
+    final cubit = context.read<FoodLogCubit>();
+    final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text('Delete Meal'),
-        content: Text('Are you sure you want to delete this meal?'),
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete Meal'),
+        content: const Text('Are you sure you want to delete this meal?'),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text('Cancel', style: TextStyle(color: Colors.black)),
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel', style: TextStyle(color: Colors.black)),
           ),
           TextButton(
-            onPressed: () {
-              context.read<FoodLogCubit>().deleteMeal(_meal);
-              Navigator.pop(context); // Close the dialog
-              Navigator.pop(context);
-            },
-            child: Text('Delete', style: TextStyle(color: Colors.red)),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Delete', style: TextStyle(color: Colors.red)),
           ),
         ],
       ),
     );
+    if (confirmed != true) return;
+
+    // Only leave the screen once the delete actually reached storage.
+    final deleted = await cubit.deleteMeal(_meal);
+    if (!context.mounted) return;
+    if (deleted) {
+      context.pop();
+    } else {
+      context.showErrorSnackBar('Could not delete this meal.');
+    }
   }
 
   /// The estimate is a guess, so it stays correctable after it is logged.
@@ -167,14 +175,20 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
                     label: 'Protein',
                     color: Colors.blue,
                   ),
-                  VerticalDivider(),
+                  const SizedBox(
+                    height: 40,
+                    child: VerticalDivider(width: 1, thickness: 0.5),
+                  ),
 
                   MacroItem(
                     value: '${meal.carbs.toStringAsFixed(0)}g',
                     label: 'Carbs',
                     color: Colors.orange,
                   ),
-                  VerticalDivider(),
+                  const SizedBox(
+                    height: 40,
+                    child: VerticalDivider(width: 1, thickness: 0.5),
+                  ),
                   MacroItem(
                     value: '${meal.fat.toStringAsFixed(0)}g',
                     label: 'Fat',

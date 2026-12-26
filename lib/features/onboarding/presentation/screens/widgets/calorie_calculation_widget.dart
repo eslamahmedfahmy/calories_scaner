@@ -1,4 +1,5 @@
 import 'package:cal_scanner/features/onboarding/presentation/cubit/onboarding_cubit.dart';
+import 'package:cal_scanner/features/calories/presentation/widgets/macro_item.dart';
 import 'package:cal_scanner/features/onboarding/presentation/cubit/onboarding_state.dart';
 import 'package:cal_scanner/core/extensions/num_extension.dart';
 import 'package:cal_scanner/theme/app_colors.dart';
@@ -69,19 +70,39 @@ class CalorieCalculationWidget extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  _MacroItem(
+                  MacroItem(
+                    valueSize: 22.sp,
+                    labelSize: 13.sp,
                     value: '${state.proteinGoal.toInt()}g',
                     label: 'Protein',
                     color: const Color(0xFF5B8DEF),
                   ),
-                  _VerticalDivider(),
-                  _MacroItem(
+                  const SizedBox(
+                    height: 40,
+                    child: VerticalDivider(
+                      width: 1,
+                      thickness: 1,
+                      color: Color(0xFFE8E8E8),
+                    ),
+                  ),
+                  MacroItem(
+                    valueSize: 22.sp,
+                    labelSize: 13.sp,
                     value: '${state.carbsGoal.toInt()}g',
                     label: 'Carbs',
                     color: const Color(0xFFF5A623),
                   ),
-                  _VerticalDivider(),
-                  _MacroItem(
+                  const SizedBox(
+                    height: 40,
+                    child: VerticalDivider(
+                      width: 1,
+                      thickness: 1,
+                      color: Color(0xFFE8E8E8),
+                    ),
+                  ),
+                  MacroItem(
+                    valueSize: 22.sp,
+                    labelSize: 13.sp,
                     value: '${state.fatGoal.toInt()}g',
                     label: 'Fat',
                     color: const Color(0xFFF5654A),
@@ -106,48 +127,5 @@ class CalorieCalculationWidget extends StatelessWidget {
         );
       },
     );
-  }
-}
-
-class _MacroItem extends StatelessWidget {
-  final String value;
-  final String label;
-  final Color color;
-
-  const _MacroItem({
-    required this.value,
-    required this.label,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Text(
-          value,
-          style: AppTypography.displaySmall.copyWith(
-            color: color,
-            fontSize: 22.sp,
-          ),
-        ),
-        const SizedBox(height: 10),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 13.sp,
-            fontWeight: FontWeight.w600,
-            color: Colors.grey,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _VerticalDivider extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Container(width: 1, height: 40, color: const Color(0xFFE8E8E8));
   }
 }

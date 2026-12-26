@@ -1,4 +1,5 @@
 import 'package:cal_scanner/core/extensions/widget_extension.dart';
+import 'package:cal_scanner/core/utils/height_converter.dart';
 import 'package:cal_scanner/features/onboarding/presentation/cubit/onboarding_cubit.dart';
 import 'package:cal_scanner/theme/app_colors.dart';
 import 'package:cal_scanner/theme/app_typography.dart';
@@ -31,8 +32,9 @@ class _HeightWeightWidgetState extends State<HeightWeightWidget> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final height = double.parse('$_selectedFeet.$_selectedInches');
-      context.read<OnboardingCubit>().updateHeight(height);
+      context.read<OnboardingCubit>().updateHeightCm(
+        feetInchesToCm(_selectedFeet, _selectedInches),
+      );
       context.read<OnboardingCubit>().updateWeight(_selectedWeight.toDouble());
     });
   }
@@ -102,10 +104,9 @@ class _HeightWeightWidgetState extends State<HeightWeightWidget> {
                       onChanged: (i) {
                         final newFeet = i + _minFeet;
                         setState(() => _selectedFeet = newFeet);
-                        final height = double.parse(
-                          '$newFeet.$_selectedInches',
+                        context.read<OnboardingCubit>().updateHeightCm(
+                          feetInchesToCm(newFeet, _selectedInches),
                         );
-                        context.read<OnboardingCubit>().updateHeight(height);
                       },
                     ),
                   ),
@@ -120,10 +121,9 @@ class _HeightWeightWidgetState extends State<HeightWeightWidget> {
                       onChanged: (i) {
                         final newInches = i + _minInches;
                         setState(() => _selectedInches = newInches);
-                        final height = double.parse(
-                          '$_selectedFeet.$newInches',
+                        context.read<OnboardingCubit>().updateHeightCm(
+                          feetInchesToCm(_selectedFeet, newInches),
                         );
-                        context.read<OnboardingCubit>().updateHeight(height);
                       },
                     ),
                   ),
@@ -163,7 +163,7 @@ class _HeightWeightWidgetState extends State<HeightWeightWidget> {
             ),
             child: Center(
               child: Text(
-                '$_selectedFeet . $_selectedInches  :  $_selectedWeight kg',
+                "$_selectedFeet' $_selectedInches\"  :  $_selectedWeight kg",
                 style: AppTypography.bodyLarge.copyWith(color: Colors.white),
               ),
             ),

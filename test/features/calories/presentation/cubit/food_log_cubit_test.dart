@@ -106,7 +106,10 @@ void main() {
   tearDown(() => cubit.close());
 
   test('loadDailyLog emits loading and then the day totals', () async {
-    repo.meals = [meal('a', calories: 100), meal('b', calories: 200, protein: 20)];
+    repo.meals = [
+      meal('a', calories: 100),
+      meal('b', calories: 200, protein: 20),
+    ];
     repo.weekly = [0, 0, 0, 0, 0, 0, 300];
 
     final states = <bool>[];
@@ -141,23 +144,26 @@ void main() {
     expect(cubit.state.isLoading, isFalse);
   });
 
-  test('addMeal stores the meal and reloads the day', () async {
-    await cubit.addMeal(meal('a', calories: 150));
+  test('logConfirmedMeal stores the meal and reloads the day', () async {
+    await cubit.logConfirmedMeal(meal('a', calories: 150));
     await pumpEventQueue();
 
     expect(cubit.state.meals.map((m) => m.id), ['a']);
     expect(cubit.state.totalCalories, 150);
   });
 
-  test('a failing addMeal keeps the meal out and shows the error', () async {
-    repo.addFailure = const CacheFailure('save broke');
+  test(
+    'a failing logConfirmedMeal keeps the meal out and shows the error',
+    () async {
+      repo.addFailure = const CacheFailure('save broke');
 
-    await cubit.addMeal(meal('a'));
-    await pumpEventQueue();
+      await cubit.logConfirmedMeal(meal('a'));
+      await pumpEventQueue();
 
-    expect(cubit.state.error, 'save broke');
-    expect(cubit.state.meals, isEmpty);
-  });
+      expect(cubit.state.error, 'save broke');
+      expect(cubit.state.meals, isEmpty);
+    },
+  );
 
   test('selectDate normalises the date and reloads', () async {
     await cubit.selectDate(DateTime(2026, 3, 5, 14, 30));
@@ -180,17 +186,20 @@ void main() {
     expect(cubit.state.totalCalories, 999);
   });
 
-  test('addMealFromImage shows the scanned meal and saves nothing yet', () async {
-    repo.detected = meal('scan', calories: 320);
+  test(
+    'addMealFromImage shows the scanned meal and saves nothing yet',
+    () async {
+      repo.detected = meal('scan', calories: 320);
 
-    await cubit.addMealFromImage(File('meal.jpg'));
-    await pumpEventQueue();
+      await cubit.addMealFromImage(File('meal.jpg'));
+      await pumpEventQueue();
 
-    expect(cubit.state.isScanning, isFalse);
-    expect(cubit.state.scannedMeal?.id, 'scan');
-    expect(cubit.state.meals, isEmpty);
-    expect(cubit.state.totalCalories, 0);
-  });
+      expect(cubit.state.isScanning, isFalse);
+      expect(cubit.state.scannedMeal?.id, 'scan');
+      expect(cubit.state.meals, isEmpty);
+      expect(cubit.state.totalCalories, 0);
+    },
+  );
 
   test('logConfirmedMeal saves the estimate the user confirmed', () async {
     repo.detected = meal('scan', calories: 320);
