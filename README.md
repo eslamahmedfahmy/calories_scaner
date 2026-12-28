@@ -53,12 +53,10 @@ Packaged food skips the model entirely: the barcode goes to Open Food Facts, whi
   </tr>
 </table>
 
-<!-- Scan screens and the demo GIF go here once they are captured:
-     <p align="center">
-       <img src="assets/screenshots/scan_result.png" width="220"/>
-       <img src="assets/screenshots/scan.gif" width="220"/>
-     </p>
--->
+<p align="center">
+  <img src="assets/screenshots/scan.gif" width="220" alt="Scan a meal and get the macros"><br>
+  <em>Scan a meal and get the macros</em>
+</p>
 
 ## Features
 
